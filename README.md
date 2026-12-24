@@ -1,6 +1,47 @@
 # CastDock 有线投屏采集台
 
-面向 **Windows 11 (x64)** 的 USB-C 有线投屏与视频采集软件。
+**把手机和游戏机画面，用一根线稳稳接到 Windows 11。**
+
+[![Platform](https://img.shields.io/badge/platform-Windows%2011%20x64-0078D4?logo=windows11&logoColor=white)](#系统要求)
+[![Version](https://img.shields.io/badge/version-v1.0.1-14b8a6)](https://github.com/Like6666666666/CastDock/releases/tag/v1.0.1)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Electron](https://img.shields.io/badge/Electron-45-47848F?logo=electron&logoColor=white)](package.json)
+[![scrcpy](https://img.shields.io/badge/scrcpy-5.2-0ea5a4)](https://github.com/Genymobile/scrcpy)
+
+CastDock 是一款面向 **Windows 11 (x64)** 的本地有线投屏与视频采集软件：全程本地运行、不依赖网络、无需登录，**仅采集视频，不含音频**。
+
+- **手机投屏**：Android / HarmonyOS 4.x 手机通过 **Type-C ↔ Type-C 数据线**直连电脑，内置 ADB 与 scrcpy 5.2，基于 WebCodecs 低延迟解码，支持完整触控、键盘、文本输入。
+- **采集卡模式**：任天堂 Switch 或其他 HDMI 设备通过 **UVC 采集卡/采集盒**接入，支持 1080p 预览、截图、录制、全屏与窗口置顶。
+
+> **关于 Switch 的连接方式**：Switch 的 USB-C 口输出的是 **DisplayPort Alt Mode（DP Alt Mode）** 视频信号，而普通 Windows 电脑的 USB-C 口通常只能输出视频，不能作为视频输入直接接收。因此任天堂 Switch 需通过“**Switch 底座/扩展坞 → HDMI → UVC 采集卡 → 电脑**”，或“**Switch → 支持 USB-C DP 输入的 UVC 采集盒 → 电脑**”接入；只有 Android / HarmonyOS 手机才支持一根 Type-C 双头数据线直连。本软件不包含 sysDVR 等破解/自制系统方案。
+
+## 界面预览
+
+| 手机投屏模式 | 采集卡 / Switch 模式 |
+| --- | --- |
+| ![手机投屏界面](docs/preview-phone.png) | ![采集卡模式界面](docs/preview-uvc.png) |
+| Android / HarmonyOS 手机经 USB-C 直连，支持触控、键盘与快捷工具栏 | 自动发现 UVC 采集卡，支持截图、录制、全屏与置顶 |
+
+> 界面截图用于展示布局与交互，手机画面为测试图样。
+
+## 下载与安装
+
+| 文件 | 说明 | 下载 |
+| --- | --- | --- |
+| `CastDock-Setup-1.0.1.exe` | **推荐**：Windows x64 安装版，按当前用户安装，无需管理员权限 | [下载安装包](https://github.com/Like6666666666/CastDock/releases/download/v1.0.1/CastDock-Setup-1.0.1.exe) |
+| `CastDock-1.0.1-win-x64-portable.zip` | 免安装便携版，完整解压后运行 `CastDock.exe` | [下载便携版](https://github.com/Like6666666666/CastDock/releases/download/v1.0.1/CastDock-1.0.1-win-x64-portable.zip) |
+| `CastDock-1.0.1-source.zip` | 源码快照（也可以直接 `git clone` 本仓库） | [下载源码包](https://github.com/Like6666666666/CastDock/releases/download/v1.0.1/CastDock-1.0.1-source.zip) |
+
+- 版本说明、修复记录与全部附件：[Releases · v1.0.1](https://github.com/Like6666666666/CastDock/releases/tag/v1.0.1)
+- 安装步骤、卸载方式、SmartScreen 与杀毒软件提示：见 [安装与卸载](#安装与卸载)。
+
+## 三步上手
+
+1. **下载并启动**：安装 `CastDock-Setup-1.0.1.exe`，或解压便携版后运行 `CastDock.exe`。未购买代码签名证书，SmartScreen 提示时点“更多信息 → 仍要运行”。
+2. **手机投屏（Android / HarmonyOS 4.x）**：用支持数据传输的 Type-C 双头线连接电脑 → 手机开启“USB 调试”并在弹窗中勾选“始终允许”→ 在 CastDock 选择设备 → 点击“开始投屏”。详细步骤见 [手机投屏（Android / HarmonyOS 4.x）](#手机投屏android--harmonyos-4x)。
+3. **Switch / HDMI 采集**：将 Switch 底座 HDMI 或 HDMI 设备接入 UVC 采集卡，采集卡连接电脑 → 在 CastDock 切换到“采集卡模式”→ 选择采集设备与分辨率 → 点击“开始预览”。详细步骤见 [采集卡模式（任天堂 Switch / HDMI 设备）](#采集卡模式任天堂-switch--hdmi-设备)。
+
+## 支持设备一览
 
 | 设备 | 连接方式 | 使用模式 | 触控/按键注入 | 采集卡 |
 | --- | --- | --- | --- | --- |
@@ -9,16 +50,13 @@
 | 任天堂 Switch（底座 HDMI 或 USB-C DP 采集盒） | 底座 HDMI → UVC 采集卡 → 电脑；或 Switch USB-C → 兼容的 USB-C DP 输入 UVC 采集盒 → 电脑 | 采集卡模式 | 不支持（仅预览/截图/录制） | 需要 UVC 采集卡/采集盒 |
 | 其他 HDMI 设备（相机、主机、机顶盒等） | HDMI → UVC 采集卡 → 电脑 | 采集卡模式 | 不支持 | 需要 UVC 采集卡 |
 
-### v1.0.1 修复（2026-12-24）
+### v1.0.1 更新日志（2026-12-24）
 
 - 修复真实手机连接时提示“读取超时”的问题：scrcpy 5.2 设备端必须先接受控制通道，才会发送设备名与编码参数；原实现先读参数再连控制通道，形成握手死锁。现已调整为先建立控制通道再读取画面参数，并新增回归测试。
 - 修复点击“全屏”按钮或按 F11 无反应的问题：Electron 权限处理原先只放行 `media`，拦截了 HTML 全屏 API 所需的 `fullscreen` 权限。
 - 录制改为按约 1 秒分片追加写入临时文件，停止录制后再另存到目标位置，避免长时录制在内存中堆积。
 - 安装器新增“选择安装目录”页面；修正 Switch USB-C 视频输出说明。
 - 已在真实 Windows 11 电脑 + 华为 MRR-W29（HarmonyOS 4.2.0）上验证 1920×1200 有线投屏预览正常。
-
-> 为什么 Switch 不能像手机一样“一根 Type-C 线直连电脑”？
-> Switch 的 USB-C 口通过底座/扩展坞输出的是 **DisplayPort Alt Mode（DP Alt Mode）** 视频信号，而普通 Windows 电脑的 USB-C 口通常只用于**输出**视频，不能作为视频输入直接接收。因此 CastDock 为 Switch 提供“采集卡模式”：**Switch 底座/便携扩展坞 → HDMI → UVC 视频采集卡 → 电脑**；也可以使用带 **USB-C DP 输入** 且兼容 Switch 输出/供电的 UVC 采集盒，让 Switch 用 Type-C 线接入采集盒、采集盒再用 Type-C 线接入电脑。本软件不包含 sysDVR 等破解/自制系统方案。
 
 ---
 
@@ -369,6 +407,15 @@ bash tools/build-win.sh    # Linux/macOS 交叉打包：win-unpacked + exe 图�
 
 ---
 
+## 问题反馈与贡献
+
+- **提交问题 / 功能建议**：请前往 [GitHub Issues](https://github.com/Like6666666666/CastDock/issues)。
+- **反馈时请尽量附上**：Windows 版本、设备型号与系统版本（如 `HUAWEI MRR-W29 / HarmonyOS 4.2.0`）、连接方式与采集卡型号、复现步骤、界面错误提示或截图。请勿上传包含个人隐私的画面。
+- **参与开发**：欢迎 Fork 后提交 Pull Request。提交前请确保 `npm test` 与 `npx tsc --noEmit` 通过，并在 PR 中说明改动内容与验证方式。
+- **更新日志**：各版本变更见 [Releases](https://github.com/Like6666666666/CastDock/releases)。
+
+---
+
 ## 第三方组件与许可
 
 CastDock 本身以 **MIT License** 发布（见 `LICENSE`）。随应用分发或构建期使用的第三方组件见 `THIRD-PARTY-NOTICES.md` 与 `licenses/` 目录：
@@ -380,4 +427,4 @@ CastDock 本身以 **MIT License** 发布（见 `LICENSE`）。随应用分发�
 
 ---
 
-*文档版本：v1.0.1 · 2026-12-24*
+*文档版本：v1.0.1 · 2026-12-24 · [GitHub 仓库](https://github.com/Like6666666666/CastDock) · [问题反馈](https://github.com/Like6666666666/CastDock/issues)*
